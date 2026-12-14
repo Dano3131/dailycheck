@@ -65,7 +65,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 
 </style>
 </head>
 <body>
-<header><button id="back" class="hidden">‹ Back</button><h1 id="title">Daily Check</h1><button id="setBtn">⚙︎</button></header>
+<header><button id="back" class="hidden">‹ Back</button><h1 id="title">Equipment Daily Checklist</h1><button id="setBtn">⚙︎</button></header>
 <div class="stripe"></div>
 <main id="app"></main>
 <div id="toast"></div>
@@ -441,7 +441,7 @@ function screenSettings(){
 }
 
 (async()=>{await openDB();settings={...settings,...(await kvGet("settings")||{})};machines=(await kvGet("machines")||[]).filter(m=>m.spec);
-  if(navigator.storage?.persist)navigator.storage.persist();stack=[[screenHome,"Daily Check"]];await checkImport();render()})();
+  if(navigator.storage?.persist)navigator.storage.persist();stack=[[screenHome,"Equipment Daily Checklist"]];await checkImport();render()})();
 </script>
 </body>
 </html>
