@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Check">
+<meta name="theme-color" content="#1b1f24">
+<title>Daily Check</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1b1f24;--mute:#6b7178;--line:#dcd8cf;--yel:#f2b705;--blue:#1f6fd1;--org:#e2711d;--red:#c62f2f;--grn:#2e8b57}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;padding-bottom:90px}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;border:0;color:#fff;font-size:16px;padding:6px}
+.stripe{height:6px;background:repeating-linear-gradient(45deg,var(--yel) 0 14px,var(--ink) 14px 28px)}
+main{padding:14px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.big{display:block;width:100%;border:3px dashed var(--yel);background:#fffbea;border-radius:14px;padding:22px 14px;font-size:19px;font-weight:700;text-align:center;color:var(--ink)}
+.mach{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;font-size:17px;box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--ink)}
+.mach .ic{flex:none;width:46px;height:46px;border-radius:10px;background:var(--yel);display:grid;place-items:center;font-weight:800;font-size:14px}
+.mach small{display:block;color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#eee;margin:4px 6px 0 0}
+.tag.ok{background:#dff3e7;color:var(--grn)} .tag.due{background:#fde4e4;color:var(--red)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:var(--ink);color:#fff;margin-top:12px}
+.btn.y{background:var(--yel);color:var(--ink)} .btn.r{background:var(--red)} .btn.g{background:var(--grn)} .btn.l{background:#e7e4dd;color:var(--ink)}
+.btn.sm{padding:10px;font-size:15px;margin-top:8px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 8px;color:var(--mute)}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.num.f{background:var(--blue)} .num.g{background:var(--org)} .num.i{background:var(--mute)}
+.lbl{flex:1} .lbl small{display:block;color:var(--mute);font-size:13px}
+.chk{flex:none;width:30px;height:30px;accent-color:var(--grn)}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px;color:var(--ink)}
+.seg button.on.ok{background:var(--grn);color:#fff;border-color:var(--grn)}
+.seg button.on.add{background:var(--red);color:#fff;border-color:var(--red)}
+.addbox{margin-top:8px;display:none} .addbox.show{display:block}
+.camb{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-size:15px;margin-top:8px;color:var(--ink)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.diag{width:100%;height:auto;background:#fbfaf7;border-radius:10px;touch-action:manipulation}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.warn{background:#fff4d6;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;font-size:15px;margin-bottom:12px}
+.alert{background:#fde4e4;border-left:4px solid var(--red);padding:10px 12px;border-radius:8px;font-size:15px;margin-bottom:12px}
+.hidden{display:none!important}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.sw input{flex:none;width:26px;height:26px}
+.ed{display:flex;gap:6px;align-items:center}
+.ed input{flex:1;padding:8px;font-size:15px}
+.ed button{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.ed button.pick{background:var(--yel);border-color:var(--yel)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><button id="back" class="hidden">‹ Back</button><h1 id="title">Daily Check</h1><button id="setBtn">⚙︎</button></header>
+<div class="stripe"></div>
+<main id="app"></main>
+<div id="toast"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+
+<script>
+/* =====================================================================
+   TEMPLATES — one per machine type. Points are on a 400x220 drawing.
+   Dot spots are approximate; operators can move them in "Edit checklist".
+   ===================================================================== */
+const F=(id,t,d,x,y,tag)=>({id,t,d,x,y,tag}), G=F;
+const TEMPLATES={
+dozer:{label:"Dozer",ic:"DZ",
+ fluids:[F("eng","Engine oil","Dipstick in engine compartment. Engine off, level ground.",150,92),F("cool","Coolant","Sight gauge / expansion tank. Never open hot.",96,78),F("hyd","Hydraulic oil","Sight gauge on tank. Blade down on ground.",262,96),F("pt","Transmission / powertrain oil","Powershift machines. Check at operating temp, low idle.",300,128,"ps"),F("def","DEF level","Gauge on dash / tank.",278,76,"def"),F("fuel","Fuel / drain water separator","Drain until clean fuel runs.",250,112)],
+ periodic:[F("fd","Final drive oil (L & R)","Level plug in final drive. Interval per manual.",300,170)],
+ grease:[G("g1","Lift cylinder pins / bearings","Both sides.",62,110),G("g2","Tilt / angle cylinder ends","Rod and head ends.",40,96),G("g3","Blade / C-frame pivots & ball joints","Both sides.",34,150),G("g4","Equalizer bar end pins","Left and right.",200,182),G("g5","Ripper / drawbar pins","If equipped.",360,150)],
+ inspect:["Air filter indicator","Cooling cores — debris","Belly pan & engine area — debris (fire risk)","Tracks, tension, rollers, idlers","Cutting edges & end bits","Hoses & cylinders — leaks or damage","Seat belt","Backup alarm & horn","Lights","Gauges & warnings after start","Fire extinguisher","Parking brake test"]},
+excavator:{label:"Excavator",ic:"EX",
+ fluids:[F("eng","Engine oil","Dipstick in engine compartment.",268,108),F("cool","Coolant","Expansion tank level. Never open hot.",300,96),F("hyd","Hydraulic oil","Sight glass on tank — check in the position on the tank decal.",236,110),F("def","DEF level","Gauge on display / tank.",218,100,"def"),F("fuel","Fuel / drain water separator","Drain until clean fuel runs.",252,126)],
+ periodic:[F("swg","Swing gearbox oil","Dipstick on upper structure. Interval per manual.",200,138),F("trv","Travel motor / final drive oil (L & R)","Level plug on travel gear. Interval per manual.",290,176)],
+ grease:[G("g1","Bucket pins & linkage","Usually every 10 hrs / daily.",52,184),G("g2","Bucket cylinder ends & arm-to-bucket pin","",70,110),G("g3","Arm-to-boom pin & arm cylinder ends","",116,48),G("g4","Boom cylinder ends & boom foot pin","",168,112),G("g5","Swing bearing","Interval per manual.",182,148),G("g6","Thumb / coupler pins","If equipped.",36,150)],
+ inspect:["Air cleaner indicator","Radiator / cooler — debris","Tracks, tension, rollers","Bucket teeth & cutting edge","Quick coupler lock pin engaged","Hoses & cylinders — leaks or damage","Mirrors & camera","Seat belt","Travel / swing alarm & horn","Lights","Fire extinguisher","Display warnings after start"]},
+loader:{label:"Wheel loader",ic:"WL",
+ fluids:[F("eng","Engine oil","Dipstick in engine compartment.",320,110),F("cool","Coolant","Expansion tank. Never open hot.",350,98),F("hyd","Hydraulic oil","Sight glass on tank. Bucket flat on ground.",250,118),F("pt","Transmission oil","Check at operating temp, engine idling (see decal).",230,140,"ps"),F("def","DEF level","",290,100,"def"),F("fuel","Fuel / drain water separator","",280,142)],
+ periodic:[F("fax","Front axle / planetaries oil","Interval per manual.",110,178),F("rax","Rear axle / planetaries oil","Interval per manual.",300,178)],
+ grease:[G("g1","Bucket pins & linkage","",60,150),G("g2","Lift arm pins","",120,120),G("g3","Lift & tilt cylinder ends","",150,96),G("g4","Articulation hinge pins (upper & lower)","",200,128),G("g5","Steering cylinder ends","",200,150),G("g6","Rear axle oscillation & driveshaft U-joints","",300,150)],
+ inspect:["Tires & pressure / damage","Air cleaner indicator","Cooler — debris","Bucket edge & teeth","Coupler lock pins engaged","Hoses & cylinders — leaks","Brakes & steering check","Articulation lock stored","Seat belt","Backup alarm & horn","Lights & mirrors","Fire extinguisher"]},
+skid:{label:"Skid steer / compact track loader",ic:"SS",
+ fluids:[F("eng","Engine oil","Rear engine door.",300,120),F("cool","Coolant","Expansion tank.",280,100),F("hyd","Hydraulic oil","Sight glass. Lift arms down.",250,140),F("def","DEF level","",320,96,"def"),F("fuel","Fuel / drain water separator","",230,150)],
+ periodic:[F("cc","Chaincase oil (skid) / final drive oil (CTL)","Interval per manual.",210,180)],
+ grease:[G("g1","Lift arm pivot pins","Both sides.",290,70),G("g2","Lift cylinder ends","",250,110),G("g3","Tilt cylinder ends","",130,110),G("g4","Attachment mount / quick-tach pivots","",100,140)],
+ inspect:["Tires or tracks & tension","Seat bar & safety interlocks","Lift arm support device","Quick-tach pins fully engaged","Hoses — leaks","Air cleaner indicator","Cooler — debris","Seat belt","Backup alarm & horn","Lights","Fire extinguisher"]},
+backhoe:{label:"Backhoe loader",ic:"BH",
+ fluids:[F("eng","Engine oil","Under hood.",120,112),F("cool","Coolant","Under hood. Never open hot.",90,112),F("hyd","Hydraulic oil","Sight glass. Loader bucket down, backhoe stowed.",250,140),F("pt","Transmission oil","See decal for check procedure.",200,150,"ps"),F("def","DEF level","",270,112,"def"),F("fuel","Fuel / drain water separator","",290,150)],
+ periodic:[F("fax","Front axle oil","Interval per manual.",100,180),F("rax","Rear axle / planetaries oil","Interval per manual.",260,178)],
+ grease:[G("g1","Loader bucket & arm pins","",60,130),G("g2","Loader cylinder ends","",150,100),G("g3","Backhoe boom & dipper pins","",350,48),G("g4","Backhoe bucket & linkage pins","",382,150),G("g5","Swing pivot & swing cylinders","",318,120),G("g6","Stabilizer pins & cylinders","",330,168),G("g7","Front axle pivot & steering","",110,158)],
+ inspect:["Tires & pressure","Brakes & steering","Stabilizer pads","Backhoe boom lock / swing lock","Couplers locked","Hoses & cylinders — leaks","Air cleaner indicator","Seat belt","Backup alarm & horn","Lights & mirrors","Fire extinguisher"]},
+grader:{label:"Motor grader",ic:"MG",
+ fluids:[F("eng","Engine oil","Rear engine module.",350,120),F("cool","Coolant","",380,104),F("hyd","Hydraulic oil","Sight gauge on tank.",312,128),F("pt","Transmission oil","See decal.",310,150,"ps"),F("def","DEF level","",330,96,"def"),F("fuel","Fuel / drain water separator","",360,150)],
+ periodic:[F("tdm","Tandem case oil (L & R)","Interval per manual.",336,180),F("cir","Circle drive gearbox oil","Interval per manual.",190,140),F("dif","Differential / final drive oil","Interval per manual.",340,160),F("fwb","Front wheel bearings","",50,180)],
+ grease:[G("g1","Drawbar ball & circle","",110,130),G("g2","Blade lift cylinder sockets","",170,110),G("g3","Moldboard slides & side shift","",180,168),G("g4","Articulation pins","",260,120),G("g5","Front axle kingpins, lean & steering","",60,156),G("g6","Ripper / scarifier pins","If equipped.",392,170)],
+ inspect:["Tires & pressure","Cutting edges & end bits","Circle teeth / wear strips","Brakes & steering","Articulation lock stored","Hoses — leaks","Air cleaner indicator","Cooler — debris","Seat belt","Backup alarm & horn","Lights & mirrors","Fire extinguisher"]},
+truck:{label:"Dump truck",ic:"TK",
+ fluids:[F("eng","Engine oil","Dipstick under hood.",40,110),F("cool","Coolant","Surge tank sight. Never open hot.",24,96),F("ps","Power steering fluid","",58,130),F("hyd","Hoist hydraulic oil","Body down.",150,140),F("def","DEF level","",110,150,"def"),F("fuel","Fuel / drain water separator","",120,140)],
+ periodic:[F("tr","Transmission oil","Interval per manual.",100,160),F("dif","Differentials","Interval per manual.",300,170)],
+ grease:[G("g1","Kingpins, tie rod & drag link","",60,170),G("g2","Spring pins & shackles","",270,158),G("g3","Slack adjusters & brake cams","",340,176),G("g4","Driveline U-joints & slip yokes","",200,160),G("g5","Hoist & body pivot pins","",380,140),G("g6","Tailgate hinges","",390,80)],
+ inspect:["Tires, lug nuts & rims","Air brakes — drain tanks, leak check","Brake lights, turn signals, headlights","Mirrors, horn & wipers","Tarp & tailgate latch","Body up / PTO light works","Fifth wheel / pintle (if towing)","Seat belt","Fire extinguisher & triangles","Note: not a substitute for a DOT pre-trip if one is required"]},
+roller:{label:"Roller",ic:"RL",
+ fluids:[F("eng","Engine oil","",320,110),F("cool","Coolant","",350,100),F("hyd","Hydraulic oil","",280,130),F("wtr","Water tank (asphalt spray)","Asphalt rollers.",220,110),F("def","DEF level","",300,96,"def"),F("fuel","Fuel / drain water separator","",340,140)],
+ periodic:[F("exc","Drum exciter / vibration bearing oil","Interval per manual.",90,160),F("drv","Drum drive gearbox","Interval per manual.",60,140),F("rax","Rear axle / planetaries","Interval per manual.",300,176)],
+ grease:[G("g1","Articulation joint","",184,140),G("g2","Steering cylinder ends","",200,156),G("g3","Oscillation bearing","",220,150)],
+ inspect:["Drum surface & scrapers","Spray nozzles & filters","Tires & pressure","Vibration on/off works","Brakes / parking brake","Hoses — leaks","Air cleaner indicator","ROPS & seat belt","Backup alarm & horn","Lights","Fire extinguisher"]},
+compactor:{label:"Compactor (packer)",ic:"CP",
+ fluids:[F("eng","Engine oil","",330,100),F("cool","Coolant","",360,92),F("hyd","Hydraulic oil","",270,110),F("pt","Transmission oil","",240,124,"ps"),F("def","DEF level","",300,90,"def"),F("fuel","Fuel / drain water separator","",350,130)],
+ periodic:[F("fax","Front axle / final drives","Interval per manual.",110,168),F("rax","Rear axle / final drives","Interval per manual.",300,168)],
+ grease:[G("g1","Blade pins & lift cylinder ends","",60,110),G("g2","Articulation pins","",200,130),G("g3","Steering cylinder ends","",206,146),G("g4","Rear axle oscillation","",300,124)],
+ inspect:["Wheel teeth / pads / feet","Cleaner bars & scrapers","Wire / debris wrapped on axles & seals","Belly pans & engine — debris (fire risk)","Radiator & screens — clean","Hoses — leaks","Brakes & steering","Cameras & mirrors","Seat belt","Backup alarm & horn","Lights","Fire extinguisher"]},
+other:{label:"Other equipment",ic:"EQ",
+ fluids:[F("eng","Engine oil","",260,110),F("cool","Coolant","",300,100),F("hyd","Hydraulic oil","",200,120),F("fuel","Fuel / drain water separator","",230,140),F("def","DEF level","",280,96,"def")],
+ periodic:[],grease:[],
+ inspect:["Leaks under machine","Hoses & belts","Tires or tracks","Air cleaner indicator","Seat belt","Alarms & horn","Lights","Fire extinguisher"]}
+};
+
+/* =====================================================================
+   LIBRARY — make/model patterns -> machine type. Covers most series
+   from the big brands. Anything not matched = pick type + edit.
+   ===================================================================== */
+const L=(make,re,type,ps)=>({make,re,type,ps});
+const LIB=[
+ // Caterpillar
+ L(/cat|caterpillar/i,/^d\s?[1-4]\b|^d[3-5][kg]/i,"dozer",false), L(/cat|caterpillar/i,/^d\s?[5-6][kn]?\b/i,"dozer",null), L(/cat|caterpillar/i,/^d\s?(6|7|8|9|10|11)/i,"dozer",true),
+ L(/cat|caterpillar/i,/^3\d\d|^30[0-9]|^m3\d\d/i,"excavator"), L(/cat|caterpillar/i,/^9\d\d|^9[0-9]{2}[a-z]?/i,"loader",true),
+ L(/cat|caterpillar/i,/^2[2-9]\d/i,"skid"), L(/cat|caterpillar/i,/^4[1-5]\d/i,"backhoe",true),
+ L(/cat|caterpillar/i,/^1[2-8]\d?\s?(m|gc|k|h)|^1[2-8]0$|^1[2-8]m/i,"grader",true), L(/cat|caterpillar/i,/^c[bsdpc]\s?\d/i,"roller"),
+ L(/cat|caterpillar/i,/^8[1-3][56]/i,"compactor",true), L(/cat|caterpillar/i,/^7[2-9]\d/i,"truck"),
+ // John Deere
+ L(/deere|jd/i,/^(450|550|650|700|750|850|950|1050)[a-z]?/i,"dozer",false),
+ L(/deere|jd/i,/^(17|26|30|33|35|50|60|75|85|130|135|160|180|200|210|225|245|250|290|300|345|350|380|470|670|870)\s?[a-z]?\s?(lc|g|p|x|d)?/i,"excavator"),
+ L(/deere|jd/i,/^(244|304|324|344|444|524|544|624|644|724|744|824|844|944)/i,"loader",true),
+ L(/deere|jd/i,/^(310|315|410|710)/i,"backhoe",true), L(/deere|jd/i,/^(3[0-3]\d)\s?[a-z]/i,"skid"),
+ L(/deere|jd/i,/^(620|622|670|672|770|772|870|872)/i,"grader",true), L(/deere|jd/i,/^(260|310|370|410|460)e/i,"truck"),
+ // Komatsu
+ L(/komatsu/i,/^d\s?\d/i,"dozer",null), L(/komatsu/i,/^pc|^hb/i,"excavator"), L(/komatsu/i,/^wa/i,"loader",true),
+ L(/komatsu/i,/^wb/i,"backhoe",true), L(/komatsu/i,/^gd/i,"grader",true), L(/komatsu/i,/^hm|^hd/i,"truck"), L(/komatsu/i,/^sk/i,"skid"),
+ // Volvo
+ L(/volvo/i,/^e[cw]r?\s?\d|^\d{3}$|^ec|^ecr|^ew/i,"excavator"), L(/volvo/i,/^l\s?\d/i,"loader",true), L(/volvo/i,/^a\s?\d\d/i,"truck"),
+ L(/volvo/i,/^(sd|dd|cr|pt)\s?\d/i,"roller"), L(/volvo/i,/^g\s?9/i,"grader",true), L(/volvo/i,/^mc|^mct/i,"skid"), L(/volvo/i,/^bl/i,"backhoe",true),
+ // Case
+ L(/case/i,/^cx/i,"excavator"), L(/case/i,/^(650|750|850|1150|1650|2050)/i,"dozer",false), L(/case/i,/^5[789]0/i,"backhoe",true),
+ L(/case/i,/^[2-9]21/i,"loader",true), L(/case/i,/^(sr|sv|tr|tv)\s?\d/i,"skid"), L(/case/i,/^8[3-8]\d/i,"grader",true),
+ // Others
+ L(/kubota/i,/^kx|^u\s?\d/i,"excavator"), L(/kubota/i,/^svl|^ssv/i,"skid"), L(/kubota/i,/^m\d|^b26|^l47|tlb/i,"backhoe",false), L(/kubota/i,/^r\d/i,"loader",false),
+ L(/bobcat/i,/^e\s?\d/i,"excavator"), L(/bobcat/i,/^[st]\s?\d/i,"skid"), L(/bobcat/i,/^l\s?\d/i,"loader",false), L(/bobcat/i,/^b\d/i,"backhoe",true),
+ L(/hitachi/i,/^zx|^ex/i,"excavator"), L(/hitachi/i,/^zw/i,"loader",true),
+ L(/hyundai/i,/^hx|^r\s?\d/i,"excavator"), L(/hyundai/i,/^hl/i,"loader",true),
+ L(/kobelco/i,/^sk|^ed/i,"excavator"), L(/doosan|develon/i,/^dx/i,"excavator"), L(/doosan|develon/i,/^dl/i,"loader",true), L(/doosan|develon/i,/^da/i,"truck"),
+ L(/liebherr/i,/^r\s?\d|^a\s?\d/i,"excavator"), L(/liebherr/i,/^l\s?\d/i,"loader",true), L(/liebherr/i,/^pr/i,"dozer",false),
+ L(/jcb/i,/^[34]cx|^1cx/i,"backhoe",true), L(/jcb/i,/^js|^\d{2,3}z|^\d{2}c/i,"excavator"), L(/jcb/i,/^\d{3}t?\b|^teleskid/i,"skid"),
+ L(/takeuchi|yanmar|wacker|sany|link-?belt|gradall/i,/^tl/i,"skid"), L(/takeuchi|yanmar|sany|link-?belt|gradall/i,/./,"excavator"),
+ L(/new holland/i,/^e\s?\d/i,"excavator"), L(/new holland/i,/^[lc]\s?\d/i,"skid"), L(/new holland/i,/^b\d/i,"backhoe",true), L(/new holland/i,/^d\d/i,"dozer",false),
+ L(/bomag/i,/^bc/i,"compactor",true), L(/bomag|hamm|dynapac|sakai|ammann/i,/./,"roller"),
+ L(/al-?jon|tana/i,/./,"compactor",true),
+ L(/mack|international|peterbilt|kenworth|freightliner|western star|ford|sterling|volvo vhd|autocar/i,/./,"truck"),
+ L(/john deere|deere/i,/./,"other"),
+];
+function lookup(make,model){const mm=String(model).trim();for(const e of LIB){if(e.make.test(make)&&e.re.test(mm))return e}return null}
+
+/* ============ STORAGE (IndexedDB on this phone) ============ */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("dailycheck",1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("reports",{keyPath:"id"});d.createObjectStore("photos",{keyPath:"id"})};
+  r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+const tx=(s,m="readonly")=>db.transaction(s,m).objectStore(s);
+const P=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const kvGet=k=>P(tx("kv").get(k)), kvSet=(k,v)=>P(tx("kv","readwrite").put(v,k));
+const allReports=()=>P(tx("reports").getAll()), putReport=r=>P(tx("reports","readwrite").put(r));
+const putPhoto=ph=>P(tx("photos","readwrite").put(ph)), getPhoto=id=>P(tx("photos").get(id));
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+let settings={name:"",mech:"",mechName:"Mechanic"}, machines=[];
+const saveMachines=()=>kvSet("machines",machines);
+const mLabel=m=>`${m.year?m.year+" ":""}${m.make} ${m.model}${m.unit?" ("+m.unit+")":""}`;
+
+/* Build a machine's own checklist from its type template + options */
+function buildSpec(type,o){const t=clone(TEMPLATES[type]);
+  const keep=f=>!(f.tag==="def"&&!o.def)&&!(f.tag==="ps"&&o.ps===false);
+  return {type,fluids:t.fluids.filter(keep),periodic:t.periodic.filter(keep),grease:t.grease,inspect:t.inspect.map((x,i)=>({id:"i"+i,t:x}))}}
+function numbered(spec){let n=0;return {fluids:spec.fluids.map(f=>({...f,n:++n})),periodic:spec.periodic.map(f=>({...f,n:++n})),grease:spec.grease.map(g=>({...g,n:++n}))}}
+
+/* Timestamp burned into each photo */
+function stampPhoto(file,label){return new Promise(res=>{const img=new Image();img.onload=()=>{
+  const max=1400,s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=img.width*s;c.height=img.height*s;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+  const now=new Date(),txt=[now.toLocaleString(),label,settings.name?"Op: "+settings.name:""].filter(Boolean);
+  const fs=Math.round(c.width/32),h=fs*1.35*txt.length+fs*.6;x.font=`bold ${fs}px sans-serif`;
+  x.fillStyle="rgba(0,0,0,.6)";x.fillRect(0,c.height-h,c.width,h);x.fillStyle="#f2b705";
+  txt.forEach((t,i)=>x.fillText(t,fs*.5,c.height-h+fs*1.25*(i+1)));
+  res({data:c.toDataURL("image/jpeg",.72),time:now.getTime()});URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)})}
+let camCb=null;$("#cam").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f&&camCb)camCb(f)};
+const takePhoto=cb=>{camCb=cb;$("#cam").click()};
+function dataToFile(data,name){const b=atob(data.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],name,{type:"image/jpeg"})}
+
+/* ============ DIAGRAMS — generic outlines, not manufacturer drawings ============ */
+const Y="#f2b705",D="#3a3f45",M="#6b7178",GL="#cfe3f5",K="#1b1f24";
+const OUT={
+dozer:`<rect x="70" y="150" width="270" height="44" rx="22" fill="${D}"/><g fill="${M}"><circle cx="95" cy="172" r="15"/><circle cx="315" cy="172" r="15"/><circle cx="150" cy="182" r="7"/><circle cx="195" cy="182" r="7"/><circle cx="240" cy="182" r="7"/></g><rect x="80" y="70" width="250" height="80" rx="6" fill="${Y}"/><rect x="200" y="22" width="90" height="56" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="212" y="30" width="66" height="36" fill="${GL}"/><rect x="140" y="50" width="10" height="22" fill="${D}"/><path d="M22 70 Q10 130 30 196 L50 196 L46 70 Z" fill="#c99700"/><line x1="48" y1="140" x2="100" y2="160" stroke="${K}" stroke-width="6"/><line x1="48" y1="100" x2="85" y2="95" stroke="${K}" stroke-width="5"/><path d="M340 140 L375 140 L370 200 L360 200 Z" fill="#8a8f96"/>`,
+excavator:`<rect x="160" y="158" width="210" height="40" rx="20" fill="${D}"/><g fill="${M}"><circle cx="182" cy="178" r="13"/><circle cx="348" cy="178" r="13"/></g><rect x="200" y="140" width="40" height="18" fill="${D}"/><rect x="150" y="88" width="190" height="54" rx="6" fill="${Y}"/><rect x="150" y="40" width="62" height="56" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="158" y="48" width="44" height="34" fill="${GL}"/><path d="M170 110 L120 40 L132 34 L190 102 Z" fill="#e0a800"/><path d="M118 38 L64 120 L76 128 L132 44 Z" fill="#e0a800"/><line x1="160" y1="118" x2="125" y2="66" stroke="${K}" stroke-width="5"/><path d="M60 118 Q30 150 48 196 L86 196 Q80 150 74 128 Z" fill="${M}"/>`,
+loader:`<circle cx="110" cy="178" r="34" fill="${D}"/><circle cx="300" cy="178" r="34" fill="${D}"/><circle cx="110" cy="178" r="14" fill="${M}"/><circle cx="300" cy="178" r="14" fill="${M}"/><rect x="90" y="115" width="115" height="45" rx="5" fill="${Y}"/><rect x="200" y="95" width="175" height="65" rx="6" fill="${Y}"/><rect x="180" y="32" width="70" height="70" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="190" y="40" width="50" height="40" fill="${GL}"/><path d="M190 112 L70 140 L74 152 L196 126 Z" fill="#e0a800"/><line x1="170" y1="100" x2="80" y2="128" stroke="${K}" stroke-width="5"/><path d="M20 120 L70 130 L74 196 L24 196 Q10 160 20 120 Z" fill="${M}"/>`,
+skid:`<circle cx="150" cy="182" r="26" fill="${D}"/><circle cx="270" cy="182" r="26" fill="${D}"/><rect x="120" y="100" width="190" height="70" rx="8" fill="${Y}"/><rect x="150" y="40" width="100" height="70" rx="5" fill="none" stroke="${K}" stroke-width="5"/><rect x="160" y="50" width="80" height="50" fill="${GL}" opacity=".6"/><path d="M300 60 Q200 40 110 130 L122 140 Q205 62 300 76 Z" fill="#e0a800"/><line x1="250" y1="120" x2="290" y2="72" stroke="${K}" stroke-width="5"/><line x1="125" y1="128" x2="150" y2="100" stroke="${K}" stroke-width="5"/><path d="M40 125 L108 130 L110 196 L44 196 Q30 160 40 125 Z" fill="${M}"/>`,
+backhoe:`<circle cx="100" cy="182" r="24" fill="${D}"/><circle cx="260" cy="170" r="40" fill="${D}"/><circle cx="260" cy="170" r="16" fill="${M}"/><rect x="60" y="100" width="100" height="56" rx="6" fill="${Y}"/><rect x="150" y="120" width="160" height="40" rx="5" fill="${Y}"/><rect x="195" y="38" width="80" height="84" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="205" y="46" width="60" height="44" fill="${GL}"/><path d="M150 118 L70 128 L72 140 L152 132 Z" fill="#e0a800"/><path d="M18 116 L64 124 L66 176 L22 176 Q8 146 18 116 Z" fill="${M}"/><path d="M310 130 L345 40 L358 44 L322 136 Z" fill="#e0a800"/><path d="M350 40 L392 140 L380 146 L340 48 Z" fill="#e0a800"/><path d="M372 140 L398 150 L392 186 L366 170 Z" fill="${M}"/><rect x="318" y="150" width="14" height="40" fill="${D}"/>`,
+grader:`<circle cx="50" cy="182" r="24" fill="${D}"/><circle cx="300" cy="182" r="24" fill="${D}"/><circle cx="370" cy="182" r="24" fill="${D}"/><path d="M30 120 L280 104 L282 120 L36 134 Z" fill="${Y}"/><rect x="290" y="92" width="105" height="70" rx="6" fill="${Y}"/><rect x="250" y="34" width="72" height="72" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="260" y="42" width="52" height="44" fill="${GL}"/><ellipse cx="170" cy="140" rx="60" ry="10" fill="${D}"/><path d="M120 150 Q175 180 230 150 L232 172 Q175 198 118 172 Z" fill="${M}"/><line x1="40" y1="128" x2="170" y2="140" stroke="${K}" stroke-width="5"/>`,
+truck:`<rect x="10" y="96" width="60" height="54" rx="6" fill="${Y}"/><rect x="60" y="56" width="70" height="94" rx="6" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="72" y="66" width="46" height="34" fill="${GL}"/><rect x="20" y="148" width="372" height="12" fill="${D}"/><path d="M140 60 L392 60 L392 148 L150 148 Z" fill="#8a8f96"/><rect x="140" y="56" width="252" height="10" fill="${M}"/><g fill="${D}"><circle cx="60" cy="180" r="24"/><circle cx="270" cy="180" r="24"/><circle cx="340" cy="180" r="24"/></g><g fill="${M}"><circle cx="60" cy="180" r="9"/><circle cx="270" cy="180" r="9"/><circle cx="340" cy="180" r="9"/></g>`,
+roller:`<circle cx="90" cy="160" r="48" fill="${M}"/><circle cx="90" cy="160" r="20" fill="${D}"/><path d="M40 108 L150 108 L150 130 L40 130 Z" fill="${Y}"/><circle cx="300" cy="175" r="34" fill="${D}"/><circle cx="300" cy="175" r="14" fill="${M}"/><rect x="180" y="90" width="190" height="62" rx="6" fill="${Y}"/><rect x="230" y="28" width="70" height="66" rx="4" fill="none" stroke="${K}" stroke-width="5"/><rect x="150" y="124" width="40" height="22" fill="${D}"/>`,
+compactor:`<g><circle cx="110" cy="168" r="40" fill="${M}"/><circle cx="300" cy="168" r="40" fill="${M}"/><g stroke="${D}" stroke-width="6"><path d="M110 122 v10 M110 204 v10 M64 168 h10 M146 168 h10 M300 122 v10 M300 204 v10 M254 168 h10 M336 168 h10"/></g><circle cx="110" cy="168" r="14" fill="${D}"/><circle cx="300" cy="168" r="14" fill="${D}"/></g><rect x="140" y="80" width="230" height="60" rx="6" fill="${Y}"/><rect x="196" y="22" width="68" height="62" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="206" y="30" width="48" height="40" fill="${GL}"/><path d="M18 70 L60 76 L58 200 L22 196 Z" fill="#c99700"/><line x1="58" y1="120" x2="150" y2="120" stroke="${K}" stroke-width="6"/>`,
+other:`<rect x="100" y="90" width="230" height="70" rx="8" fill="${Y}"/><rect x="140" y="40" width="70" height="56" rx="5" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="150" y="48" width="50" height="36" fill="${GL}"/><circle cx="140" cy="178" r="26" fill="${D}"/><circle cx="290" cy="178" r="26" fill="${D}"/>`};
+function diagram(m,pickId){const s=numbered(m.spec);
+  const dot=(p,col)=>`<g${pickId===p.id?' opacity=".35"':""}><circle cx="${p.x}" cy="${p.y}" r="10" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${p.n}</text></g>`;
+  let dots=[...s.fluids,...s.periodic].map(f=>dot(f,"#1f6fd1")).join("");
+  if(!m.autoLube)dots+=s.grease.map(g=>dot(g,"#e2711d")).join("");
+  return `<svg class="diag" id="svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">${OUT[m.spec.type]||OUT.other}${dots}</svg>
+  <div class="legend"><span style="--c:#1f6fd1">Fluid check</span>${m.autoLube?"":'<span style="--c:#e2711d">Grease fitting</span>'}</div>`}
+
+/* ============ NAV ============ */
+let stack=[];
+function go(fn,title){stack.push([fn,title]);render()}
+function backOne(){stack.pop();render()}
+function home(){stack=[stack[0]];render()}
+function render(){const [fn,title]=stack[stack.length-1];$("#title").textContent=title;$("#back").classList.toggle("hidden",stack.length<2);window.scrollTo(0,0);fn()}
+$("#back").onclick=backOne;$("#setBtn").onclick=()=>go(screenSettings,"Settings");
+
+/* ============ HOME ============ */
+async function screenHome(){
+  const reps=await allReports(),today=new Date().toDateString();
+  let h=`${!settings.mech?`<div class="warn">Tap ⚙︎ to add your name and the mechanic's cell number so leak alerts can be sent.</div>`:""}
+  <button class="big" id="addM">＋ Tap here to enter your piece of equipment</button><h2>My equipment</h2>`;
+  if(!machines.length)h+=`<div class="card note">No equipment yet.</div>`;
+  machines.forEach(m=>{const done=reps.some(r=>r.mid===m.id&&new Date(r.time).toDateString()===today);
+    const hrsDue=!m.lastHoursAt||Date.now()-m.lastHoursAt>7*864e5;
+    h+=`<button class="mach" data-id="${m.id}"><div class="ic">${TEMPLATES[m.spec.type].ic}</div><div style="flex:1">${esc(m.unit||m.make+" "+m.model)}
+    <small>${esc(`${m.year} ${m.make} ${m.model}`)}</small><span class="tag ${done?"ok":"due"}">${done?"Checked today":"Not checked today"}</span>${hrsDue?'<span class="tag due">Hours due</span>':""}</div>›</button>`});
+  h+=`<button class="btn l" id="histAll">History & proof log</button>`;
+  app.innerHTML=h;
+  $("#addM").onclick=()=>go(screenAdd,"Add equipment");
+  $("#histAll").onclick=()=>go(()=>screenHistory(null),"History");
+  app.querySelectorAll(".mach").forEach(b=>b.onclick=()=>{const m=machines.find(x=>x.id===b.dataset.id);go(()=>screenMachine(m),m.unit||m.model)});
+}
+
+/* ============ ADD MACHINE ============ */
+function screenAdd(){
+  const opts=Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  app.innerHTML=`<div class="card">
+  <label>Make</label><input type="text" id="mk" placeholder="Cat, Deere, Komatsu, Volvo, Case…" autocapitalize="words">
+  <label>Specific model</label><input type="text" id="md" placeholder="D6, 350G, PC210, 544L…" autocapitalize="characters">
+  <label>Year</label><input type="number" id="yr" inputmode="numeric" placeholder="2019">
+  <label>Unit # or nickname (optional)</label><input type="text" id="un" placeholder="Unit 14">
+  <button class="btn y" id="find">Find my machine</button></div><div id="res"></div>`;
+  $("#find").onclick=()=>{
+    const make=$("#mk").value.trim(),model=$("#md").value.trim(),year=$("#yr").value.trim(),unit=$("#un").value.trim();
+    if(!make||!model){toast("Enter make and model");return}
+    const hit=lookup(make,model),type=hit?hit.type:"dozer",yr=parseInt(year)||0;
+    const defGuess=yr>=2014&&!["skid","other"].includes(type)?true:yr>=2014;
+    $("#res").innerHTML=`<div class="card">${hit?`<b>Found: ${esc(make)} ${esc(model)} — ${TEMPLATES[type].label}</b>`:
+      `<div class="warn">Didn't recognize this model. Pick the machine type below — you can edit the checklist after.</div>`}
+    <label>Machine type</label><select id="ty">${opts}</select>
+    <div class="sw"><span>Automatic greaser (auto-lube)</span><input type="checkbox" id="al"></div>
+    <div class="sw"><span>DEF tank (newer Tier 4 machines)</span><input type="checkbox" id="df" ${defGuess?"checked":""}></div>
+    <div class="sw" id="psw"><span>Has transmission / powertrain oil to check<br><small class="note">Off for hydrostatic-drive machines</small></span><input type="checkbox" id="ps" ${hit&&hit.ps===false?"":"checked"}></div>
+    <div class="note">I set these from the make, model and year — double-check them against the machine.</div>
+    <button class="btn g" id="sv">Add to my equipment</button></div>`;
+    $("#ty").value=type;
+    $("#sv").onclick=async()=>{const t=$("#ty").value;
+      const m={id:uid(),make,model,year,unit,autoLube:$("#al").checked,spec:buildSpec(t,{def:$("#df").checked,ps:$("#ps").checked})};
+      machines.push(m);await saveMachines();toast("Added — tap Edit checklist to fine-tune");home()};
+  };
+}
+
+/* ============ DAILY CHECKLIST ============ */
+let cur=null;
+async function screenMachine(m){
+  const s=numbered(m.spec);
+  cur={id:uid(),mid:m.id,machine:mLabel(m),op:settings.name,items:{},photos:[],hours:"",notes:""};
+  const reps=(await allReports()).filter(r=>r.mid===m.id),weekAgo=Date.now()-7*864e5;
+  const fluidRow=f=>{const prior=reps.filter(r=>r.time>weekAgo&&r.items[f.id]?.status==="added").length;
+    return `<div class="item" data-id="${f.id}" data-t="${esc(f.t)}"><div class="row"><div class="num f">${f.n}</div><div class="lbl">${esc(f.t)}${f.d?`<small>${esc(f.d)}</small>`:""}
+    ${prior?`<small style="color:var(--red)">Added ${prior}× in last 7 days</small>`:""}</div></div>
+    <div class="seg"><button class="ok" data-s="ok">Full / OK</button><button class="add" data-s="added">Had to add</button></div>
+    <div class="addbox"><input type="text" class="amt" placeholder="How much? e.g. 2 qts"><button class="camb">📷 Photo of level / leak</button><div class="thumbs"></div></div></div>`};
+  const chkRow=(id,t,d,num)=>`<div class="item" data-id="${id}" data-t="${esc(t)}" data-k="ins"><div class="row">${num||""}<div class="lbl">${esc(t)}${d?`<small>${esc(d)}</small>`:""}</div><input type="checkbox" class="chk"></div></div>`;
+  const hrsDue=!m.lastHoursAt||Date.now()-m.lastHoursAt>7*864e5;
+  app.innerHTML=`
+  <div class="card">${diagram(m)}<div class="note"><b>${esc(mLabel(m))}</b> · ${TEMPLATES[m.spec.type].label}${m.autoLube?" · Auto-lube":""}<br>Dot spots are approximate — confirm on the machine's decals. Fix them in Edit checklist.</div></div>
+  <div class="card"><b>Weekly hour meter</b> ${hrsDue?'<span class="tag due">Due this week</span>':`<span class="tag ok">Last: ${esc(m.lastHours)} hrs · ${fmt(m.lastHoursAt)}</span>`}
+    <input type="number" id="hrs" inputmode="decimal" placeholder="Enter hour meter reading" style="margin-top:8px"></div>
+  <h2>Daily fluids</h2><div class="card">${s.fluids.map(fluidRow).join("")||'<div class="note">None — add in Edit checklist.</div>'}</div>
+  ${s.periodic.length?`<h2>Periodic fluids — log if checked</h2><div class="card">${s.periodic.map(fluidRow).join("")}</div>`:""}
+  ${m.autoLube?`<h2>Grease</h2><div class="card">${chkRow("autolube","Auto-lube reservoir level & lines","Reservoir has grease, no broken lines",'<div class="num i">✓</div>')}</div>`
+   :s.grease.length?`<h2>Grease</h2><div class="card">${s.grease.map(g=>chkRow(g.id,g.t,g.d,`<div class="num g">${g.n}</div>`)).join("")}</div>`:""}
+  <h2>Walkaround</h2><div class="card">${m.spec.inspect.map(i=>chkRow(i.id,i.t)).join("")}</div>
+  <h2>Photos & notes</h2><div class="card"><button class="camb" id="genPh">📷 Add timestamped photo</button><div class="thumbs" id="genTh"></div>
+    <label>Notes / problems found</label><textarea id="nts" rows="3"></textarea></div>
+  <button class="btn y" id="sub">Submit daily check</button>
+  <button class="btn l" id="edt">Edit checklist</button>
+  <button class="btn l" id="shm">Share this machine setup with crew</button>
+  <button class="btn l" id="mh">This machine's history</button>
+  <button class="btn l" id="rm" style="color:var(--red)">Remove this machine</button>`;
+  app.querySelectorAll(".item").forEach(el=>{const id=el.dataset.id,t=el.dataset.t;
+    el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+      cur.items[id]={...(cur.items[id]||{}),t,status:b.dataset.s};el.querySelector(".addbox").classList.toggle("show",b.dataset.s==="added")});
+    const amt=el.querySelector(".amt");if(amt)amt.oninput=()=>{cur.items[id].amount=amt.value};
+    const cb=el.querySelector(".camb");if(cb)cb.onclick=()=>takePhoto(async f=>{const ph=await stampPhoto(f,cur.machine+" · "+t);ph.id=uid();ph.item=t;cur.photos.push(ph);el.querySelector(".thumbs").insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)});
+    const ck=el.querySelector(".chk");if(ck)ck.onchange=()=>{cur.items[id]={t,status:ck.checked?"ok":"",kind:"ins"}};
+  });
+  $("#genPh").onclick=()=>takePhoto(async f=>{const ph=await stampPhoto(f,cur.machine);ph.id=uid();ph.item="General";cur.photos.push(ph);$("#genTh").insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)});
+  $("#edt").onclick=()=>go(()=>screenEdit(m),"Edit checklist");
+  $("#shm").onclick=()=>shareSetup(m);
+  $("#mh").onclick=()=>go(()=>screenHistory(m.id),"History");
+  $("#rm").onclick=async()=>{if(!confirm("Remove this machine from your list? Past checklists stay in history."))return;machines=machines.filter(x=>x.id!==m.id);await saveMachines();home()};
+  $("#sub").onclick=()=>submit(m);
+}
+
+async function submit(m){
+  const missing=m.spec.fluids.filter(f=>!cur.items[f.id]?.status);
+  if(missing.length&&!confirm(`${missing.length} daily fluid(s) not marked: ${missing.map(f=>f.t).join(", ")}. Submit anyway?`))return;
+  const added=Object.values(cur.items).filter(i=>i.status==="added");
+  if(added.some(a=>!a.amount)&&!confirm("You marked fluid added but didn't enter how much. Submit anyway?"))return;
+  cur.time=Date.now();cur.hours=$("#hrs").value.trim();cur.notes=$("#nts").value.trim();
+  if(cur.hours){m.lastHours=cur.hours;m.lastHoursAt=cur.time;await saveMachines()}
+  const ids=[];for(const ph of cur.photos){await putPhoto(ph);ids.push(ph.id)}
+  const rep={...cur,photos:ids};await putReport(rep);
+  if(added.length)screenLeak(rep,added);else{toast("Daily check saved "+fmt(rep.time));home()}
+}
+
+/* ============ EDIT CHECKLIST ============ */
+let pickId=null;
+function screenEdit(m){
+  const sec=(key,title,cls)=>`<h2>${title}</h2><div class="card">${m.spec[key].map((f,i)=>`
+    <div class="item"><div class="ed">${cls?`<div class="num ${cls}">${numbered(m.spec)[key][i].n}</div>`:""}<input type="text" data-k="${key}" data-i="${i}" value="${esc(f.t)}">
+    ${cls?`<button class="${pickId===f.id?"pick":""}" data-mv="${f.id}">📍</button>`:""}<button data-del="${key}" data-i="${i}">✕</button></div></div>`).join("")||'<div class="note">None</div>'}
+    <div class="ed" style="margin-top:8px"><input type="text" id="new-${key}" placeholder="Add item…"><button data-add="${key}">＋ Add</button></div></div>`;
+  app.innerHTML=`<div class="card">${diagram(m,pickId)}<div class="note">${pickId?"<b>Now tap the drawing where this point is.</b>":"Tap 📍 next to an item, then tap the drawing to move its dot."}</div></div>
+  <div class="card"><div class="sw"><span>Automatic greaser (auto-lube)</span><input type="checkbox" id="al" ${m.autoLube?"checked":""}></div>
+   <label>Machine type / drawing</label><select id="ty">${Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}" ${k===m.spec.type?"selected":""}>${v.label}</option>`).join("")}</select></div>
+  ${sec("fluids","Daily fluids","f")}${sec("periodic","Periodic fluids","f")}${sec("grease","Grease fittings","g")}${sec("inspect","Walkaround","")}
+  <button class="btn g" id="done">Done</button>`;
+  const save=()=>saveMachines();
+  app.querySelectorAll("input[data-k]").forEach(inp=>inp.onchange=()=>{m.spec[inp.dataset.k][inp.dataset.i].t=inp.value.trim()||"Item";save()});
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(!confirm("Remove this item?"))return;m.spec[b.dataset.del].splice(+b.dataset.i,1);save();render()});
+  app.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const k=b.dataset.add,v=$("#new-"+k).value.trim();if(!v)return;
+    m.spec[k].push(k==="inspect"?{id:"i"+uid(),t:v}:{id:uid(),t:v,d:"",x:200,y:110});save();if(k!=="inspect"){pickId=m.spec[k].at(-1).id;toast("Now tap the drawing to place it")}render()});
+  app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{pickId=pickId===b.dataset.mv?null:b.dataset.mv;render()});
+  $("#svg").onclick=e=>{if(!pickId)return;const svg=$("#svg"),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const f=[...m.spec.fluids,...m.spec.periodic,...m.spec.grease].find(x=>x.id===pickId);if(f){f.x=Math.round(Math.max(10,Math.min(390,p.x)));f.y=Math.round(Math.max(10,Math.min(210,p.y)))}
+    pickId=null;save();render()};
+  $("#al").onchange=e=>{m.autoLube=e.target.checked;save();render()};
+  $("#ty").onchange=e=>{if(!confirm("Switching type resets the checklist to that type's starting list. Continue?")){e.target.value=m.spec.type;return}
+    m.spec=buildSpec(e.target.value,{def:m.spec.fluids.some(f=>f.tag==="def"),ps:true});save();render()};
+  $("#done").onclick=()=>{pickId=null;backOne()};
+}
+
+/* ============ SHARE / IMPORT MACHINE SETUP ============ */
+function shareSetup(m){
+  const data={make:m.make,model:m.model,year:m.year,autoLube:m.autoLube,spec:m.spec};
+  const enc=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const url=location.origin+location.pathname+"#setup="+encodeURIComponent(enc);
+  const txt=`Daily Check setup for ${m.year} ${m.make} ${m.model} — tap to add it to your app:\n${url}`;
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copied"));
+}
+async function checkImport(){
+  const h=location.hash;if(!h.startsWith("#setup="))return;history.replaceState(null,"",location.pathname);
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(7))))));
+    if(!d.spec||!TEMPLATES[d.spec.type])throw 0;
+    const unit=prompt(`Add the shared setup for ${d.year} ${d.make} ${d.model}?\nEnter a unit # or nickname (optional), then OK:`,"");
+    if(unit===null)return;machines.push({id:uid(),make:d.make,model:d.model,year:d.year,unit:unit.trim(),autoLube:!!d.autoLube,spec:d.spec});
+    await saveMachines();toast("Machine added")}catch(e){toast("That setup link didn't work")}
+}
+
+/* ============ LEAK ALERT ============ */
+function leakText(rep,added){return `⚠️ FLUID ADDED – POSSIBLE LEAK
+Machine: ${rep.machine}
+Operator: ${rep.op||"(no name set)"}
+Date/time: ${fmt(rep.time)}${rep.hours?`\nHours: ${rep.hours}`:""}
+${added.map(a=>`• ${a.t}: added ${a.amount||"(amount not entered)"}`).join("\n")}${rep.notes?`\nNotes: ${rep.notes}`:""}
+Sent from Daily Check`}
+function screenLeak(rep,added){
+  stack.push([()=>{},"Leak alert"]);$("#title").textContent="Leak alert";$("#back").classList.add("hidden");
+  const txt=leakText(rep,added);
+  app.innerHTML=`<div class="alert"><b>Fluid was added today.</b> Send this to the mechanic so he can look for a leak.</div>
+  <div class="card"><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(txt)}</pre></div>
+  <button class="btn r" id="snd">Text ${esc(settings.mechName)}${rep.photos.length?" with photos":""}</button>
+  <button class="btn l" id="skip">Done – don't send</button>
+  <div class="note">With photos, your phone's share sheet opens — pick Messages and the mechanic. The time you tapped send is saved in history.</div>`;
+  $("#snd").onclick=async()=>{let sent=false;
+    try{if(rep.photos.length&&navigator.canShare){const files=[];for(const id of rep.photos){const ph=await getPhoto(id);files.push(dataToFile(ph.data,`check-${id}.jpg`))}
+      if(navigator.canShare({files})){await navigator.share({files,text:txt});sent=true}}}catch(e){if(e.name==="AbortError")return}
+    if(!sent){if(!settings.mech){toast("Add mechanic number in ⚙︎ first");return}
+      location.href=`sms:${settings.mech}${/iPhone|iPad/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(txt)}`}
+    rep.alertSentAt=Date.now();await putReport(rep);toast("Alert logged "+fmt(rep.alertSentAt));setTimeout(home,900)};
+  $("#skip").onclick=home;
+}
+
+/* ============ HISTORY ============ */
+async function screenHistory(mid){
+  let reps=(await allReports()).sort((a,b)=>b.time-a.time);if(mid)reps=reps.filter(r=>r.mid===mid);
+  if(!reps.length){app.innerHTML=`<div class="card note">No checklists yet.</div>`;return}
+  app.innerHTML=reps.map(r=>{const added=Object.values(r.items).filter(i=>i.status==="added");
+    return `<div class="card"><b>${esc(r.machine)}</b><div class="note">${fmt(r.time)} · ${esc(r.op||"")}${r.hours?" · "+esc(r.hours)+" hrs":""}</div>
+    ${added.length?`<div style="color:var(--red);margin-top:6px">Added: ${added.map(a=>esc(a.t+" "+(a.amount||""))).join(", ")}</div>`:'<div style="color:var(--grn);margin-top:6px">No fluids added</div>'}
+    ${r.alertSentAt?`<div class="note">Leak alert sent ${fmt(r.alertSentAt)}</div>`:""}${r.notes?`<div class="note">Notes: ${esc(r.notes)}</div>`:""}
+    <div class="thumbs" data-ph="${r.photos.join(",")}"></div><button class="btn l sm shr" data-id="${r.id}">Share this checklist</button></div>`}).join("");
+  app.querySelectorAll(".thumbs").forEach(async t=>{for(const id of t.dataset.ph.split(",").filter(Boolean)){const ph=await getPhoto(id);if(ph)t.insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)}});
+  app.querySelectorAll(".shr").forEach(b=>b.onclick=async()=>{const r=reps.find(x=>x.id===b.dataset.id);
+    const lines=Object.values(r.items).filter(i=>i.status).map(i=>`${i.status==="added"?"⚠️":"✓"} ${i.t}${i.status==="added"?" – added "+(i.amount||""):""}`);
+    const txt=`Daily Check – ${r.machine}\n${fmt(r.time)} · ${r.op||""}${r.hours?"\nHours: "+r.hours:""}\n${lines.join("\n")}${r.notes?"\nNotes: "+r.notes:""}`;
+    try{const files=[];for(const id of r.photos){const ph=await getPhoto(id);if(ph)files.push(dataToFile(ph.data,`check-${id}.jpg`))}
+      if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files,text:txt});
+      else if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast("Copied")}}catch(e){}});
+}
+
+/* ============ SETTINGS ============ */
+function screenSettings(){
+  app.innerHTML=`<div class="card"><label>Your name (goes on every photo & report)</label><input type="text" id="nm" value="${esc(settings.name)}">
+  <label>Mechanic name</label><input type="text" id="mn" value="${esc(settings.mechName)}">
+  <label>Mechanic cell number (for leak alerts)</label><input type="tel" id="mc" value="${esc(settings.mech)}" placeholder="7345551234">
+  <button class="btn y" id="sv">Save</button></div>
+  <div class="card note">Everything is stored on this phone only. Photos are stamped with date, time, machine and your name when taken. Daily dot locations and checklists are starting points — always follow the machine's Operation & Maintenance Manual.</div>`;
+  $("#sv").onclick=async()=>{settings={name:$("#nm").value.trim(),mechName:$("#mn").value.trim()||"Mechanic",mech:$("#mc").value.replace(/[^\d+]/g,"")};await kvSet("settings",settings);toast("Saved");backOne()};
+}
+
+(async()=>{await openDB();settings={...settings,...(await kvGet("settings")||{})};machines=(await kvGet("machines")||[]).filter(m=>m.spec);
+  if(navigator.storage?.persist)navigator.storage.persist();stack=[[screenHome,"Daily Check"]];await checkImport();render()})();
+</script>
+</body>
+</html>
