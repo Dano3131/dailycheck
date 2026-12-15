@@ -62,6 +62,13 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 
 .ed button.pick{background:var(--yel);border-color:var(--yel)}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 #toast.show{opacity:1}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.cm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;font:inherit;color:var(--ink);cursor:pointer;min-height:84px}
+.cm .cu{font-weight:800;font-size:20px}
+.cm .ci{font-weight:700;font-size:15px;line-height:1.2}
+.cm small{color:#666;font-size:12px}
+.cm.on{opacity:.55}
+.cm .cy{color:#1b7a3a;font-weight:700}
 </style>
 </head>
 <body>
@@ -259,21 +266,55 @@ async function screenHome(){
   app.querySelectorAll(".mach").forEach(b=>b.onclick=()=>{const m=machines.find(x=>x.id===b.dataset.id);go(()=>screenMachine(m),m.unit||m.model)});
 }
 
+/* ============ CITY OF RIVERVIEW EQUIPMENT LIST (Land Preserve Dept. vehicles sheet) ============ */
+const CITY=[
+ {u:"81K",item:"Bomag Packer",make:"Bomag",model:"BC873RB-5",year:"2023",type:"compactor"},
+ {u:"81L",item:"Bomag Packer",make:"Bomag",model:"BC873RB-5",year:"2023",type:"compactor"},
+ {u:"82",item:"Roller",make:"Hypac",model:"C850B",year:"2000",type:"roller"},
+ {u:"84B",item:"CAT Excavator",make:"Caterpillar",model:"336FL",year:"2015",type:"excavator"},
+ {u:"84C",item:"Volvo Excavator",make:"Volvo",model:"EC350L",year:"2018",type:"excavator"},
+ {u:"84D",item:"Mini Excavator",make:"",model:"",year:"",type:"excavator"},
+ {u:"85B",item:"Loader",make:"Liebherr",model:"L586 Xpower",year:"2019",type:"loader"},
+ {u:"85C",item:"Skid Steer",make:"Bobcat",model:"T770",year:"2021",type:"skid"},
+ {u:"86D",item:"Off Road Dump Truck",make:"Volvo",model:"A40G",year:"2020",type:"truck"},
+ {u:"86E",item:"Off Road Dump Truck",make:"Volvo",model:"A40G",year:"2020",type:"truck"},
+ {u:"87O",item:"CAT Dozer",make:"Caterpillar",model:"D6T",year:"2024",type:"dozer"},
+ {u:"87N",item:"Liebherr Dozer",make:"Liebherr",model:"PR736LGP",year:"2024",type:"dozer"},
+ {u:"87P",item:"CAT Dozer",make:"Caterpillar",model:"",year:"",type:"dozer"},
+ {u:"1",item:"Rental CAT D6",make:"Caterpillar",model:"D6",year:"",type:"dozer"},
+ {u:"88A",item:"Water Truck",make:"Caterpillar",model:"745C",year:"2016",type:"truck"},
+ {u:"89A",item:"Sweeper",make:"Schwarze",model:"A7000",year:"2019",type:"other"},
+ {u:"90",item:"Grader",make:"Caterpillar",model:"14H",year:"1996",type:"grader"},
+ {u:"91A",item:"Forklift",make:"Hyster",model:"S50FT",year:"2007",type:"other"},
+ {u:"92B",item:"John Deere Tractor",make:"John Deere",model:"6115M",year:"2013",type:"other"},
+ {u:"95A",item:"Side by Side",make:"John Deere",model:"825E Gas XUV",year:"2015",type:"other"},
+ {u:"96A",item:"Roll Off Truck",make:"Kenworth",model:"T880 R/O",year:"2020",type:"truck"}
+];
+
 /* ============ ADD MACHINE ============ */
 function screenAdd(){
+  const have=new Set(machines.map(m=>m.cityU).filter(Boolean));
   const opts=Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
-  app.innerHTML=`<div class="card">
+  app.innerHTML=`<div class="card"><b style="font-size:18px">Pick your machine from the City list</b><div class="note">Tap it — make, model and year fill in for you.</div>
+  <div class="clist">${CITY.map((c,i)=>`<button class="cm${have.has(c.u)?" on":""}" data-i="${i}"><span class="cu">#${esc(c.u)}</span><span class="ci">${esc(c.item)}</span><small>${esc([c.year,c.make,c.model].filter(Boolean).join(" "))||"&nbsp;"}</small>${have.has(c.u)?'<small class="cy">Already added</small>':""}</button>`).join("")}</div></div>
+  <div class="card"><b>Not on the list?</b> Type it in:
   <label>Make</label><input type="text" id="mk" placeholder="Cat, Deere, Komatsu, Volvo, Case…" autocapitalize="words">
   <label>Specific model</label><input type="text" id="md" placeholder="D6, 350G, PC210, 544L…" autocapitalize="characters">
   <label>Year</label><input type="number" id="yr" inputmode="numeric" placeholder="2019">
   <label>Unit # or nickname (optional)</label><input type="text" id="un" placeholder="Unit 14">
   <button class="btn y" id="find">Find my machine</button></div><div id="res"></div>`;
+  let pick=null;
+  app.querySelectorAll(".cm").forEach(b=>b.onclick=()=>{const c=CITY[+b.dataset.i];
+    if(have.has(c.u)){toast("#"+c.u+" is already in your equipment");return}
+    pick=c;$("#mk").value=c.make;$("#md").value=c.model;$("#yr").value=c.year;$("#un").value="#"+c.u+" "+c.item;
+    $("#find").onclick();setTimeout(()=>$("#res").scrollIntoView({behavior:"smooth",block:"start"}),50)});
+  ["mk","md","yr","un"].forEach(id=>$("#"+id).addEventListener("input",()=>{pick=null}));
   $("#find").onclick=()=>{
-    const make=$("#mk").value.trim(),model=$("#md").value.trim(),year=$("#yr").value.trim(),unit=$("#un").value.trim();
-    if(!make||!model){toast("Enter make and model");return}
-    const hit=lookup(make,model),type=hit?hit.type:"dozer",yr=parseInt(year)||0;
+    const make=$("#mk").value.trim()||(pick?pick.item:""),model=$("#md").value.trim(),year=$("#yr").value.trim(),unit=$("#un").value.trim();
+    if(!make||(!model&&!pick)){toast("Enter make and model");return}
+    const hit=lookup(make,model),type=pick?pick.type:hit?hit.type:"dozer",yr=parseInt(year)||0;
     const defGuess=yr>=2014&&!["skid","other"].includes(type)?true:yr>=2014;
-    $("#res").innerHTML=`<div class="card">${hit?`<b>Found: ${esc(make)} ${esc(model)} — ${TEMPLATES[type].label}</b>`:
+    $("#res").innerHTML=`<div class="card">${pick?`<b>City #${esc(pick.u)} — ${esc(pick.item)} — ${TEMPLATES[type].label}</b>${!pick.model?'<div class="note">This one has no model # on the City list — check the machine\u2019s plate and fix it in Edit checklist if needed.</div>':""}`:hit?`<b>Found: ${esc(make)} ${esc(model)} — ${TEMPLATES[type].label}</b>`:
       `<div class="warn">Didn't recognize this model. Pick the machine type below — you can edit the checklist after.</div>`}
     <label>Machine type</label><select id="ty">${opts}</select>
     <div class="sw"><span>Automatic greaser (auto-lube)</span><input type="checkbox" id="al"></div>
@@ -283,7 +324,7 @@ function screenAdd(){
     <button class="btn g" id="sv">Add to my equipment</button></div>`;
     $("#ty").value=type;
     $("#sv").onclick=async()=>{const t=$("#ty").value;
-      const m={id:uid(),make,model,year,unit,autoLube:$("#al").checked,spec:buildSpec(t,{def:$("#df").checked,ps:$("#ps").checked})};
+      const m={id:uid(),make,model,year,unit,cityU:pick?pick.u:"",autoLube:$("#al").checked,spec:buildSpec(t,{def:$("#df").checked,ps:$("#ps").checked})};
       machines.push(m);await saveMachines();toast("Added — tap Edit checklist to fine-tune");home()};
   };
 }
