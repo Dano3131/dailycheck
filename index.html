@@ -60,6 +60,8 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 
 .ed input{flex:1;padding:8px;font-size:15px}
 .ed button{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
 .ed button.pick{background:var(--yel);border-color:var(--yel)}
+header button.info{display:flex;align-items:center;gap:6px;border:1.5px solid var(--yel);border-radius:20px;padding:5px 12px;font-size:15px;font-weight:700;color:var(--yel)}
+header button.info .dot{width:9px;height:9px;border-radius:50%;background:var(--yel)}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
@@ -72,7 +74,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 
 </style>
 </head>
 <body>
-<header><button id="back" class="hidden">‹ Back</button><h1 id="title">Equipment Daily Checklist</h1><button id="setBtn">⚙︎</button></header>
+<header><button id="back" class="hidden">‹ Back</button><h1 id="title">Equipment Daily Checklist</h1><button id="setBtn" class="info"><span class="dot"></span>Info</button></header>
 <div class="stripe"></div>
 <main id="app"></main>
 <div id="toast"></div>
@@ -247,12 +249,12 @@ function go(fn,title){stack.push([fn,title]);render()}
 function backOne(){stack.pop();render()}
 function home(){stack=[stack[0]];render()}
 function render(){const [fn,title]=stack[stack.length-1];$("#title").textContent=title;$("#back").classList.toggle("hidden",stack.length<2);window.scrollTo(0,0);fn()}
-$("#back").onclick=backOne;$("#setBtn").onclick=()=>go(screenSettings,"Settings");
+$("#back").onclick=backOne;$("#setBtn").onclick=()=>go(screenSettings,"Info");
 
 /* ============ HOME ============ */
 async function screenHome(){
   const reps=await allReports(),today=new Date().toDateString();
-  let h=`${!settings.mech?`<div class="warn">Tap ⚙︎ to add your name and the mechanic's cell number so leak alerts can be sent.</div>`:""}
+  let h=`${!settings.mech?`<div class="warn">Tap <b>Info</b> at the top right to add your name, the mechanic's name and his cell number so leak alerts can be sent.</div>`:""}
   <button class="big" id="addM">＋ Tap here to enter your piece of equipment</button><h2>My equipment</h2>`;
   if(!machines.length)h+=`<div class="card note">No equipment yet.</div>`;
   machines.forEach(m=>{const done=reps.some(r=>r.mid===m.id&&new Date(r.time).toDateString()===today);
@@ -447,7 +449,7 @@ function screenLeak(rep,added){
   $("#snd").onclick=async()=>{let sent=false;
     try{if(rep.photos.length&&navigator.canShare){const files=[];for(const id of rep.photos){const ph=await getPhoto(id);files.push(dataToFile(ph.data,`check-${id}.jpg`))}
       if(navigator.canShare({files})){await navigator.share({files,text:txt});sent=true}}}catch(e){if(e.name==="AbortError")return}
-    if(!sent){if(!settings.mech){toast("Add mechanic number in ⚙︎ first");return}
+    if(!sent){if(!settings.mech){toast("Tap Info to add the mechanic's number first");return}
       location.href=`sms:${settings.mech}${/iPhone|iPad/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(txt)}`}
     rep.alertSentAt=Date.now();await putReport(rep);toast("Alert logged "+fmt(rep.alertSentAt));setTimeout(home,900)};
   $("#skip").onclick=home;
