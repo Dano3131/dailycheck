@@ -342,7 +342,9 @@ async function screenMachine(m){
     ${prior?`<small style="color:var(--red)">Added ${prior}× in last 7 days</small>`:""}</div></div>
     <div class="seg"><button class="ok" data-s="ok">Full / OK</button><button class="add" data-s="added">Had to add</button></div>
     <div class="addbox"><input type="text" class="amt" placeholder="How much? e.g. 2 qts"><button class="camb">📷 Photo of level / leak</button><div class="thumbs"></div></div></div>`};
-  const chkRow=(id,t,d,num)=>`<div class="item" data-id="${id}" data-t="${esc(t)}" data-k="ins"><div class="row">${num||""}<div class="lbl">${esc(t)}${d?`<small>${esc(d)}</small>`:""}</div><input type="checkbox" class="chk"></div></div>`;
+  const chkRow=(id,t,d,num)=>`<div class="item" data-id="${id}" data-t="${esc(t)}" data-k="ins"><div class="row">${num||""}<div class="lbl">${esc(t)}${d?`<small>${esc(d)}</small>`:""}</div></div>
+    <div class="seg"><button class="ok" data-s="ok">✓ Good</button><button class="add" data-s="problem">✗ Problem</button></div>
+    <div class="addbox"><input type="text" class="why" placeholder="What's wrong?"><button class="camb">📷 Photo of problem</button><div class="thumbs"></div></div></div>`;
   const hrsDue=!m.lastHoursAt||Date.now()-m.lastHoursAt>7*864e5;
   app.innerHTML=`
   <div class="card">${diagram(m)}<div class="note"><b>${esc(mLabel(m))}</b> · ${TEMPLATES[m.spec.type].label}${m.autoLube?" · Auto-lube":""}<br>Dot spots are approximate — confirm on the machine's decals. Fix them in Edit checklist.</div></div>
@@ -362,10 +364,10 @@ async function screenMachine(m){
   <button class="btn l" id="rm" style="color:var(--red)">Remove this machine</button>`;
   app.querySelectorAll(".item").forEach(el=>{const id=el.dataset.id,t=el.dataset.t;
     el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
-      cur.items[id]={...(cur.items[id]||{}),t,status:b.dataset.s};el.querySelector(".addbox").classList.toggle("show",b.dataset.s==="added")});
+      cur.items[id]={...(cur.items[id]||{}),t,status:b.dataset.s,kind:el.dataset.k||"fluid"};el.querySelector(".addbox").classList.toggle("show",b.dataset.s!=="ok")});
+    const why=el.querySelector(".why");if(why)why.oninput=()=>{cur.items[id].reason=why.value};
     const amt=el.querySelector(".amt");if(amt)amt.oninput=()=>{cur.items[id].amount=amt.value};
     const cb=el.querySelector(".camb");if(cb)cb.onclick=()=>takePhoto(async f=>{const ph=await stampPhoto(f,cur.machine+" · "+t);ph.id=uid();ph.item=t;cur.photos.push(ph);el.querySelector(".thumbs").insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)});
-    const ck=el.querySelector(".chk");if(ck)ck.onchange=()=>{cur.items[id]={t,status:ck.checked?"ok":"",kind:"ins"}};
   });
   $("#genPh").onclick=()=>takePhoto(async f=>{const ph=await stampPhoto(f,cur.machine);ph.id=uid();ph.item="General";cur.photos.push(ph);$("#genTh").insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)});
   $("#edt").onclick=()=>go(()=>screenEdit(m),"Edit checklist");
@@ -380,11 +382,15 @@ async function submit(m){
   if(missing.length&&!confirm(`${missing.length} daily fluid(s) not marked: ${missing.map(f=>f.t).join(", ")}. Submit anyway?`))return;
   const added=Object.values(cur.items).filter(i=>i.status==="added");
   if(added.some(a=>!a.amount)&&!confirm("You marked fluid added but didn't enter how much. Submit anyway?"))return;
+  const probs=Object.values(cur.items).filter(i=>i.status==="problem");
+  if(probs.some(p=>!(p.reason||"").trim())){toast("Enter what's wrong for each item marked Problem");return}
+  const unmarked=[...app.querySelectorAll('.item[data-k="ins"]')].filter(el=>!cur.items[el.dataset.id]?.status);
+  if(unmarked.length&&!confirm(`${unmarked.length} walkaround/grease item(s) not marked Good or Problem. Submit anyway?`))return;
   cur.time=Date.now();cur.hours=$("#hrs").value.trim();cur.notes=$("#nts").value.trim();
   if(cur.hours){m.lastHours=cur.hours;m.lastHoursAt=cur.time;await saveMachines()}
   const ids=[];for(const ph of cur.photos){await putPhoto(ph);ids.push(ph.id)}
   const rep={...cur,photos:ids};await putReport(rep);
-  if(added.length)screenLeak(rep,added);else{toast("Daily check saved "+fmt(rep.time));home()}
+  if(added.length||probs.length)screenLeak(rep,added,probs);else{toast("Daily check saved "+fmt(rep.time));home()}
 }
 
 /* ============ EDIT CHECKLIST ============ */
@@ -432,16 +438,17 @@ async function checkImport(){
 }
 
 /* ============ LEAK ALERT ============ */
-function leakText(rep,added){return `⚠️ FLUID ADDED – POSSIBLE LEAK
+function leakText(rep,added,probs){return `⚠️ ${added.length?"FLUID ADDED – POSSIBLE LEAK":"PROBLEM FOUND ON DAILY CHECK"}
 Machine: ${rep.machine}
 Operator: ${rep.op||"(no name set)"}
 Date/time: ${fmt(rep.time)}${rep.hours?`\nHours: ${rep.hours}`:""}
-${added.map(a=>`• ${a.t}: added ${a.amount||"(amount not entered)"}`).join("\n")}${rep.notes?`\nNotes: ${rep.notes}`:""}
+${added.map(a=>`• ${a.t}: added ${a.amount||"(amount not entered)"}`).join("\n")}${probs.length?(added.length?"\nProblems:\n":"")+probs.map(p=>`• ${p.t}: ${p.reason}`).join("\n"):""}${rep.notes?`\nNotes: ${rep.notes}`:""}
 Sent from Daily Check`}
-function screenLeak(rep,added){
-  stack.push([()=>{},"Leak alert"]);$("#title").textContent="Leak alert";$("#back").classList.add("hidden");
-  const txt=leakText(rep,added);
-  app.innerHTML=`<div class="alert"><b>Fluid was added today.</b> Send this to the mechanic so he can look for a leak.</div>
+function screenLeak(rep,added,probs){
+  const ttl=added.length?"Leak alert":"Problem found";
+  stack.push([()=>{},ttl]);$("#title").textContent=ttl;$("#back").classList.add("hidden");
+  const txt=leakText(rep,added,probs);
+  app.innerHTML=`<div class="alert"><b>${added.length?"Fluid was added today.":"A problem was found."}</b> Send this to the mechanic${added.length?" so he can look for a leak":""}.</div>
   <div class="card"><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(txt)}</pre></div>
   <button class="btn r" id="snd">Text ${esc(settings.mechName)}${rep.photos.length?" with photos":""}</button>
   <button class="btn l" id="skip">Done – don't send</button>
@@ -459,14 +466,15 @@ function screenLeak(rep,added){
 async function screenHistory(mid){
   let reps=(await allReports()).sort((a,b)=>b.time-a.time);if(mid)reps=reps.filter(r=>r.mid===mid);
   if(!reps.length){app.innerHTML=`<div class="card note">No checklists yet.</div>`;return}
-  app.innerHTML=reps.map(r=>{const added=Object.values(r.items).filter(i=>i.status==="added");
+  app.innerHTML=reps.map(r=>{const added=Object.values(r.items).filter(i=>i.status==="added"),probs=Object.values(r.items).filter(i=>i.status==="problem");
     return `<div class="card"><b>${esc(r.machine)}</b><div class="note">${fmt(r.time)} · ${esc(r.op||"")}${r.hours?" · "+esc(r.hours)+" hrs":""}</div>
     ${added.length?`<div style="color:var(--red);margin-top:6px">Added: ${added.map(a=>esc(a.t+" "+(a.amount||""))).join(", ")}</div>`:'<div style="color:var(--grn);margin-top:6px">No fluids added</div>'}
-    ${r.alertSentAt?`<div class="note">Leak alert sent ${fmt(r.alertSentAt)}</div>`:""}${r.notes?`<div class="note">Notes: ${esc(r.notes)}</div>`:""}
+    ${probs.length?`<div style="color:var(--red);margin-top:6px">Problems: ${probs.map(p=>esc(p.t+" – "+(p.reason||""))).join("; ")}</div>`:'<div style="color:var(--grn);margin-top:4px">No problems found</div>'}
+    ${r.alertSentAt?`<div class="note">Sent to mechanic ${fmt(r.alertSentAt)}</div>`:""}${r.notes?`<div class="note">Notes: ${esc(r.notes)}</div>`:""}
     <div class="thumbs" data-ph="${r.photos.join(",")}"></div><button class="btn l sm shr" data-id="${r.id}">Share this checklist</button></div>`}).join("");
   app.querySelectorAll(".thumbs").forEach(async t=>{for(const id of t.dataset.ph.split(",").filter(Boolean)){const ph=await getPhoto(id);if(ph)t.insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)}});
   app.querySelectorAll(".shr").forEach(b=>b.onclick=async()=>{const r=reps.find(x=>x.id===b.dataset.id);
-    const lines=Object.values(r.items).filter(i=>i.status).map(i=>`${i.status==="added"?"⚠️":"✓"} ${i.t}${i.status==="added"?" – added "+(i.amount||""):""}`);
+    const lines=Object.values(r.items).filter(i=>i.status).map(i=>`${i.status==="added"?"⚠️":i.status==="problem"?"✗":"✓"} ${i.t}${i.status==="added"?" – added "+(i.amount||""):i.status==="problem"?" – "+(i.reason||""):""}`);
     const txt=`Daily Check – ${r.machine}\n${fmt(r.time)} · ${r.op||""}${r.hours?"\nHours: "+r.hours:""}\n${lines.join("\n")}${r.notes?"\nNotes: "+r.notes:""}`;
     try{const files=[];for(const id of r.photos){const ph=await getPhoto(id);if(ph)files.push(dataToFile(ph.data,`check-${id}.jpg`))}
       if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({files,text:txt});
