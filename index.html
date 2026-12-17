@@ -71,6 +71,23 @@ header button.info .dot{width:9px;height:9px;border-radius:50%;background:var(--
 .cm small{color:#666;font-size:12px}
 .cm.on{opacity:.55}
 .cm .cy{color:#1b7a3a;font-weight:700}
+
+/* ---- Red theme: red backgrounds, white check buttons ---- */
+:root{--bg:#7f1515;--card:#a51f1f;--mute:#f5d0d0;--line:rgba(255,255,255,.28)}
+body{color:#fff}
+.card,.mach{color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mach small,.lbl small,.note,h2,label{color:var(--mute)}
+.lbl small[style]{color:#ffe08a!important}
+.big{background:#fff8e0;color:var(--ink)}
+.warn,.alert{color:var(--ink)} .warn .note,.alert .note{color:var(--mute)}
+.seg button,.camb,.ed button{background:#fff;color:var(--ink);border-color:#fff}
+.seg button.on.ok{background:var(--grn);color:#fff;border:2px solid #fff}
+.seg button.on.add{background:var(--ink);color:var(--yel);border:2px solid var(--yel);font-weight:700}
+input[type=text],input[type=number],input[type=tel],select,textarea{color:var(--ink);background:#fff;border-color:#fff}
+.btn.l{background:#fff;color:var(--ink)}
+.tag{background:#fff;color:var(--ink)} .tag.ok{background:#dff3e7;color:#1e6b41} .tag.due{background:#fff;color:#a51f1f}
+.card pre{color:#fff}
+.mach .ic{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -468,8 +485,8 @@ async function screenHistory(mid){
   if(!reps.length){app.innerHTML=`<div class="card note">No checklists yet.</div>`;return}
   app.innerHTML=reps.map(r=>{const added=Object.values(r.items).filter(i=>i.status==="added"),probs=Object.values(r.items).filter(i=>i.status==="problem");
     return `<div class="card"><b>${esc(r.machine)}</b><div class="note">${fmt(r.time)} · ${esc(r.op||"")}${r.hours?" · "+esc(r.hours)+" hrs":""}</div>
-    ${added.length?`<div style="color:var(--red);margin-top:6px">Added: ${added.map(a=>esc(a.t+" "+(a.amount||""))).join(", ")}</div>`:'<div style="color:var(--grn);margin-top:6px">No fluids added</div>'}
-    ${probs.length?`<div style="color:var(--red);margin-top:6px">Problems: ${probs.map(p=>esc(p.t+" – "+(p.reason||""))).join("; ")}</div>`:'<div style="color:var(--grn);margin-top:4px">No problems found</div>'}
+    ${added.length?`<div style="color:#ffe08a;font-weight:600;margin-top:6px">Added: ${added.map(a=>esc(a.t+" "+(a.amount||""))).join(", ")}</div>`:'<div style="color:#c8f5d8;margin-top:6px">No fluids added</div>'}
+    ${probs.length?`<div style="color:#ffe08a;font-weight:600;margin-top:6px">Problems: ${probs.map(p=>esc(p.t+" – "+(p.reason||""))).join("; ")}</div>`:'<div style="color:#c8f5d8;margin-top:4px">No problems found</div>'}
     ${r.alertSentAt?`<div class="note">Sent to mechanic ${fmt(r.alertSentAt)}</div>`:""}${r.notes?`<div class="note">Notes: ${esc(r.notes)}</div>`:""}
     <div class="thumbs" data-ph="${r.photos.join(",")}"></div><button class="btn l sm shr" data-id="${r.id}">Share this checklist</button></div>`}).join("");
   app.querySelectorAll(".thumbs").forEach(async t=>{for(const id of t.dataset.ph.split(",").filter(Boolean)){const ph=await getPhoto(id);if(ph)t.insertAdjacentHTML("beforeend",`<img src="${ph.data}">`)}});
